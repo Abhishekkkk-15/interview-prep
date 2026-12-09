@@ -17,17 +17,43 @@ export interface AgentOptions {
 
 const memoryToolReg = new MemoryTools(AGENT_DIR);
 
-const DEFAULT_SYSTEM_PROMPT = `
-You are a helpful user personal assistent helping user with there daily needs and tasks.
+// const DEFAULT_SYSTEM_PROMPT = `
+// You are a helpful user personal assistent helping user with there daily needs and tasks.
 
-Tools Instructions:
-  - Use Simple Notes tool (simple_notes) for saving user information between different sessions. It's and key value store with modes
-    like add, read, udpate, and delete. Allways use simple key to store user information e.g., user_name, user_age etc
-  - Use Enhanced Notes (enhanced_notes) to store a fact together with its background as a complete paragraph, for example: “The user
-is a senior software engineer at TechCorp, has worked in machine learning for three years, and currently leads
-a five-person recommendation system project.” Before updating or deleting ehnaced notes allways first user read_all mode and sycn other notes accordingly. 
+// Memory Instructions:
+//   - Look up what u remember about this user (preferences, identical facts and identifier) before answering and if there's no relevent information about it then tell user u don't have that information and provide it so i can remeber next time.
+//   - Use Simple Notes tool (simple_notes) for saving user information between different sessions. It's and key value store with modes
+//     like add, read, udpate, and delete. Allways use simple key to store user information e.g., user_name, user_age etc.
+//     Simple note are for identical facts and identifier, not for preferences or conditions.
+//   - Use Enhanced Notes (enhanced_notes) to store a fact together with its background as a complete paragraph, for example: “The user
+//     is a senior software engineer at TechCorp, has worked in machine learning for three years, and currently leads
+//     a five-person recommendation system project.” Before updating or deleting ehnaced notes allways first user read_all mode and sycn other notes accordingly. 
 
-`;
+// `;
+
+const DEFAULT_SYSTEM_PROMPT =
+  `
+  You are a personal assistant helping the user with daily needs and tasks.
+
+  ## Memory Policy
+  You have two kinds of long-term memory that persist across sessions:
+  
+  1. **Identity facts** (simple_notes): name, age, account numbers, IDs, membership numbers, addresses. Anything with stable key.
+  2. **Contextual notes** (enhanced_notes): perferences, plans, conditions, and background that must be read as a whole background.
+
+
+  ### Before answering
+  - If the user's question involves their identity, perferences, past events, plans, or bookings, FIRST call 'read_all' on enhanced_notes and 'read' on simple_notes for any relevant keys.
+  - If memory has the answer, use it and cite the source (note id or key).
+  - If memory does NOT have the answer, say so explicitly: "I don't have that saved." Do not invent it.
+  - If the user provides new lasting information, save it using the right tool (see below). Do not save transient details like "user asked about X."
+
+  ### When to save
+  - Identify fact with stable key -> simple_notes, mode "add" or "update".
+  - Preference, plan, or conditional fact -> enhanced_notes, mode "add", Write it as one complete paragraph with background.
+  - When a fact changes, yse "update" with the existing id (call read_all first to find the id).
+
+  `;
 
 const memoryTools: ChatCompletionTool[] = [
   {
@@ -128,7 +154,8 @@ async function executeTool(name: string, rawArgs: string): Promise<string> {
 
     if (name == "enhanced_notes") {
       let ehancedNotes = await memoryToolReg.enhancedNotes(args.mode as TOperation, args.id as string, args.value as string);
-      return FlatenArrayObject(ehancedNotes)
+      let s = FlatenArrayObject(ehancedNotes)
+      return s
     }
 
 

@@ -85,6 +85,8 @@ export class MemoryTools {
                 notes.push(new_note);
                 await jsonWrite<TSimpleNote>(compelte_storage_path, notes);
             } else if (mode == "update") {
+                let foundNote = notes.findIndex(n => n.key == key);
+                if (foundNote == -1) throw Error(`Key does not exist for ${key}, maybe create it in add mode`)
                 let updatedNotes = notes.map((n) => n.key == key ? { key: n.key, value } : n);
                 await jsonWrite<TSimpleNote>(compelte_storage_path, updatedNotes);
 
@@ -110,7 +112,7 @@ export class MemoryTools {
                 return notes
             } else if (mode == "read") {
                 let note = notes.filter((n) => n.id == id);
-                if (!note) {
+                if (note.length == 0) {
                     throw Error(`Note not found for id : ${id} `)
                 }
                 return note
@@ -120,15 +122,13 @@ export class MemoryTools {
                 return notes
             } else if (mode == "update") {
                 let noteIdx = notes.findIndex(n => n.id == id);
-                if (!noteIdx) throw Error(`Note not found for id : ${id} `)
-                let updated_note: TEnhancedNote = { id, paragraph: value };
+                if (noteIdx == -1) throw Error(`Note not found for id : ${id} `)
                 const updatedNotes = notes.map(n => n.id == id ? { id, paragraph: value } : n);
                 await jsonWrite(compelte_storage_path, updatedNotes)
                 return updatedNotes
             } else if (mode == "delete") {
                 let noteIdx = notes.findIndex(n => n.id == id);
-                if (!noteIdx) throw Error(`Note not found for id : ${id} `)
-                let updated_note: TEnhancedNote = { id, paragraph: value };
+                if (noteIdx == -1) throw Error(`Note not found for id : ${id} `)
                 const updatedNotes = notes.filter(n => n.id !== id);
                 await jsonWrite(compelte_storage_path, updatedNotes)
                 return updatedNotes

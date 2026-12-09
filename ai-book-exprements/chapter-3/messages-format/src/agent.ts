@@ -7,7 +7,7 @@ import type {
 import { AGENT_DIR } from "./config.ts";
 import type { JsonMemory } from "./memory.ts";
 
-import { MemoryTools, type TOperation } from "./tools/memory.ts";
+import { FlatenArrayObject, MemoryTools, type TOperation } from "./tools/memory.ts";
 
 export interface AgentOptions {
   model?: string;
@@ -23,7 +23,9 @@ You are a helpful user personal assistent helping user with there daily needs an
 Tools Instructions:
   - Use Simple Notes tool (simple_notes) for saving user information between different sessions. It's and key value store with modes
     like add, read, udpate, and delete. Allways use simple key to store user information e.g., user_name, user_age etc
-
+  - Use Enhanced Notes (enhanced_notes) to store a fact together with its background as a complete paragraph, for example: “The user
+is a senior software engineer at TechCorp, has worked in machine learning for three years, and currently leads
+a five-person recommendation system project.” Before updating or deleting ehnaced notes allways first user read_all mode and sycn other notes accordingly. 
 
 `;
 
@@ -31,9 +33,9 @@ const memoryTools: ChatCompletionTool[] = [
   {
     type: "function",
     function: {
-      "name": "simple_notes",
-      "description": "Use it when u need to store simple user relate information in key value pair",
-      "parameters": {
+      name: "simple_notes",
+      description: "Use it when u need to store simple user relate information in key value pair",
+      parameters: {
         type: "object",
         properties: {
           key: {
@@ -47,6 +49,30 @@ const memoryTools: ChatCompletionTool[] = [
           value: {
             type: "string",
             description: "It the actual value we store in memory, its optional"
+          }
+        }
+      }
+    }
+  },
+  {
+    type: "function",
+    function: {
+      name: "enhanced_notes",
+      description: "Enhanced Notes store a fact together with its background as a complete paragraph",
+      parameters: {
+        type: "object",
+        properties: {
+          mode: {
+            type: "string",
+            description: "Used to set mode, available one are 'add', 'read', 'read_all, 'update' and 'delete'"
+          },
+          id: {
+            type: "string",
+            description: "Unique id of note"
+          },
+          value: {
+            type: "string",
+            description: "ACtuall Paragraph"
           }
         }
       }
@@ -98,6 +124,11 @@ async function executeTool(name: string, rawArgs: string): Promise<string> {
 
     if (name === "simple_notes") {
       return await memoryToolReg.simpleNote(args.mode as TOperation, args.key as string, args.value as string);
+    }
+
+    if (name == "enhanced_notes") {
+      let ehancedNotes = await memoryToolReg.enhancedNotes(args.mode as TOperation, args.id as string, args.value as string);
+      return FlatenArrayObject(ehancedNotes)
     }
 
 

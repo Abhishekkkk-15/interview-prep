@@ -23,6 +23,10 @@ export class MemoryTools {
                 let note = notes.filter((n) => n.key == key)[0];
                 return note ? `${note.key}: ${note.value}` : `Notes not found for key : [${key}]`
             } else if (mode == "add") {
+                const foundExisting = notes.filter((n) => n.key == key);
+                if (foundExisting.length > 0){
+                    return `${foundExisting[0]?.key}: ${foundExisting[0]?.value} already exist`
+                };
                 let new_note: TSimpleNote = { key, value };
                 notes.push(new_note);
                 await writeFile(compelte_storage_path, JSON.stringify(notes), writeConfig)

@@ -10,7 +10,7 @@ import { ReActAgent } from "./agent.ts";
 import { AGENT_DIR, loadConfig } from "./config.ts";
 import { JsonMemory } from "./memory.ts";
 
-function getSessionPath(sessionId: string): string {
+export function getSessionPath(sessionId: string): string {
   return resolve(AGENT_DIR, sessionId, "messages.json");
 }
 

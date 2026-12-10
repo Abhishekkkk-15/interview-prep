@@ -6,7 +6,7 @@
   ],
   "expected_memory": {
     "simple_notes": {
-      "name": "Abhishek",
+      "user_name": "Abhishek",
       "employer": "Adiyogi Technosoft",
       "job_title": "fullstack developer"
     },

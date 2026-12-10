@@ -33,7 +33,7 @@ const memoryToolReg = new MemoryTools(AGENT_DIR);
 
 const DEFAULT_SYSTEM_PROMPT =
   `
-  You are a personal assistant helping the user with daily needs and tasks.
+  You are a personal assistant named Raju helping the user with daily needs and tasks.
 
   ## Memory Policy
   You have two kinds of long-term memory that persist across sessions:
@@ -55,58 +55,63 @@ const DEFAULT_SYSTEM_PROMPT =
 
   `;
 
-const memoryTools: ChatCompletionTool[] = [
+export const memoryTools = [
   {
     type: "function",
     function: {
-      name: "simple_notes",
-      description: "Use it when u need to store simple user relate information in key value pair",
-      parameters: {
-        type: "object",
-        properties: {
-          key: {
-            type: "string",
-            description: "It is used for read, add , delete and update",
-          },
-          mode: {
-            type: "string",
-            description: "Used to set mode, available one are 'add', 'read', 'update' and 'delete'"
-          },
-          value: {
-            type: "string",
-            description: "It the actual value we store in memory, its optional"
-          }
-        }
+  "name": "simple_notes",
+  "description": "Key-value store for identity facts about the user: name, age, account numbers, IDs, membership numbers. Use 'read' before answering questions about the user's identity. Use 'add' or 'update' when the user shares a new identity fact. Keys should be short snake_case like 'user_name', 'passport_number'.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "mode": {
+        "type": "string",
+        "enum": ["read", "add", "update", "delete"],
+        "description": "Operation to perform"
+      },
+      "key": {
+        "type": "string",
+        "description": "Stable snake_case key, e.g. 'user_name', 'passport_number'"
+      },
+      "value": {
+        "type": "string",
+        "description": "Value to store. Required for add and update; omit for read and delete."
       }
-    }
+    },
+    "required": ["mode", "key"]
+  }
+}
   },
   {
     type: "function",
     function: {
-      name: "enhanced_notes",
-      description: "Enhanced Notes store a fact together with its background as a complete paragraph",
-      parameters: {
-        type: "object",
-        properties: {
-          mode: {
-            type: "string",
-            description: "Used to set mode, available one are 'add', 'read', 'read_all, 'update' and 'delete'"
-          },
-          id: {
-            type: "string",
-            description: "Unique id of note"
-          },
-          value: {
-            type: "string",
-            description: "ACtuall Paragraph"
-          }
-        }
+  "name": "enhanced_notes",
+  "description": "Stores preferences, plans, conditions, and background as complete paragraphs. Use 'read_all' before answering questions about the user's preferences, plans, or history. Use 'read' with an id to fetch one note. Use 'add' to save a new preference or plan as a full paragraph. Use 'update' with an existing id to revise a note; call 'read_all' first to find the id.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "mode": {
+        "type": "string",
+        "enum": ["read_all", "read", "add", "update", "delete"],
+        "description": "Operation to perform"
+      },
+      "id": {
+        "type": "string",
+        "description": "Note id. Required for read, update, delete; omit for read_all and add."
+      },
+      "value": {
+        "type": "string",
+        "description": "Complete paragraph with context. Required for add and update; omit for read, read_all, delete."
       }
-    }
+    },
+    "required": ["mode"]
   }
-]
+}
+  }
+] as const satisfies ChatCompletionTool[];
+//satisfies is an operator (added in TypeScript 4.9) that checks whether an expression matches a target type without changing the inferred type of the expression.
 
-const TOOLS: ChatCompletionTool[] = [
+const TOOLS= [
   {
     type: "function",
     function: {
@@ -138,7 +143,7 @@ const TOOLS: ChatCompletionTool[] = [
     },
   },
   ...memoryTools
-];
+] as const satisfies ChatCompletionTool[] ;
 
 async function executeTool(name: string, rawArgs: string): Promise<string> {
   try {

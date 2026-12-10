@@ -10,6 +10,7 @@ export type TEnhancedNote = { id: string, paragraph: string };
 
 
 export function FlatenArrayObject<T>(data: T): string {
+    if (!data) throw Error("")
     let str = ""
     if (Array.isArray(data)) {
         for (let index = 0; index < data.length; index++) {
@@ -23,9 +24,10 @@ export function FlatenArrayObject<T>(data: T): string {
         }
         str += '\n'
     } else if (typeof data == "object") {
-        let keys = Object.keys(data);
+        let keys = Object.keys(data as object);
         for (let key of keys) {
-            const element = data[key] as any;
+
+            const element = data[key];
             if (typeof element != "object") {
                 str += ` ${key}: ${element}`
             } else {
@@ -43,17 +45,18 @@ let writeConfig = {
     encoding: "utf-8"
 } as const;
 
-async function jsonRead<T>(path: string): Promise<T[]> {
+export async function jsonRead<T>(path: string): Promise<T> {
     try {
         let raw = await readFile(path, { encoding: 'utf-8', flag: 'a+' })
-        let notes = JSON.parse(raw || "[]") as Array<T>;
+        let notes = JSON.parse(raw || "[]") as T;
         return notes
     } catch (error) {
         throw Error(`rror in JSON read ${error}`)
     }
 }
 
-async function jsonWrite<T>(path: string, data: T[]): Promise<string> {
+
+export async function jsonWrite<T>(path: string, data: T[]): Promise<string> {
     try {
         await writeFile(path, JSON.stringify(data), writeConfig)
         return "Write successfully"
@@ -72,7 +75,7 @@ export class MemoryTools {
         let compelte_storage_path = `${this.storagePath}/simple_note.json`;
 
         try {
-            let notes = await jsonRead<TSimpleNote>(compelte_storage_path);
+            let notes = await jsonRead<TSimpleNote[]>(compelte_storage_path);
             if (mode == "read") {
                 let note = notes.filter((n) => n.key == key)[0];
                 return note ? `${note.key}: ${note.value}` : `Notes not found for key : [${key}]`
@@ -83,6 +86,7 @@ export class MemoryTools {
                 };
                 let new_note: TSimpleNote = { key, value };
                 notes.push(new_note);
+                console.log(notes);
                 await jsonWrite<TSimpleNote>(compelte_storage_path, notes);
             } else if (mode == "update") {
                 let foundNote = notes.findIndex(n => n.key == key);
@@ -107,7 +111,7 @@ export class MemoryTools {
         let compelte_storage_path = `${this.storagePath}/enhanced_note.json`;
 
         try {
-            let notes = await jsonRead<TEnhancedNote>(compelte_storage_path);
+            let notes = await jsonRead<TEnhancedNote[]>(compelte_storage_path);
             if (mode == "read_all") {
                 return notes
             } else if (mode == "read") {

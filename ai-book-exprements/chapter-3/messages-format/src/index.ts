@@ -1,5 +1,3 @@
-import "dotenv/config";
-
 import { randomUUID } from "node:crypto";
 import { readdir } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -36,16 +34,16 @@ async function listSessions(): Promise<string[]> {
 }
 
 async function main(): Promise<void> {
-  const apiKey = process.env.OPENAI_API_KEY;
+  const config = await loadConfig();
+  const apiKey = config.apiKey;
   if (!apiKey) {
     console.error("Missing OPENAI_API_KEY environment variable.");
     process.exit(1);
   }
 
-  const config = await loadConfig();
   let sessionId = randomUUID().slice(0, 8);
-  const model = process.env.OPENAI_MODEL ?? config.model ?? "gpt-4o-mini";
-  const baseURL = process.env.OPENAI_BASE_URL ?? config.baseURL;
+  const model = config.model ?? "gpt-4o-mini";
+  const baseURL = config.baseURL;
 
   const memory = new JsonMemory(getSessionPath(sessionId));
   await memory.load();

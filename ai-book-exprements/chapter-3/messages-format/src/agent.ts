@@ -17,20 +17,6 @@ export interface AgentOptions {
 
 const memoryToolReg = new MemoryTools(AGENT_DIR);
 
-// const DEFAULT_SYSTEM_PROMPT = `
-// You are a helpful user personal assistent helping user with there daily needs and tasks.
-
-// Memory Instructions:
-//   - Look up what u remember about this user (preferences, identical facts and identifier) before answering and if there's no relevent information about it then tell user u don't have that information and provide it so i can remeber next time.
-//   - Use Simple Notes tool (simple_notes) for saving user information between different sessions. It's and key value store with modes
-//     like add, read, udpate, and delete. Allways use simple key to store user information e.g., user_name, user_age etc.
-//     Simple note are for identical facts and identifier, not for preferences or conditions.
-//   - Use Enhanced Notes (enhanced_notes) to store a fact together with its background as a complete paragraph, for example: “The user
-//     is a senior software engineer at TechCorp, has worked in machine learning for three years, and currently leads
-//     a five-person recommendation system project.” Before updating or deleting ehnaced notes allways first user read_all mode and sycn other notes accordingly. 
-
-// `;
-
 const DEFAULT_SYSTEM_PROMPT =
   `
   You are a personal assistant named Raju helping the user with daily needs and tasks.
@@ -59,59 +45,59 @@ export const memoryTools = [
   {
     type: "function",
     function: {
-  "name": "simple_notes",
-  "description": "Key-value store for identity facts about the user: name, age, account numbers, IDs, membership numbers. Use 'read' before answering questions about the user's identity. Use 'add' or 'update' when the user shares a new identity fact. Keys should be short snake_case like 'user_name', 'passport_number'.",
-  "parameters": {
-    "type": "object",
-    "properties": {
-      "mode": {
-        "type": "string",
-        "enum": ["read", "add", "update", "delete"],
-        "description": "Operation to perform"
-      },
-      "key": {
-        "type": "string",
-        "description": "Stable snake_case key, e.g. 'user_name', 'passport_number'"
-      },
-      "value": {
-        "type": "string",
-        "description": "Value to store. Required for add and update; omit for read and delete."
+      "name": "simple_notes",
+      "description": "Key-value store for identity facts about the user: name, age, account numbers, IDs, membership numbers. Use 'read' before answering questions about the user's identity. Use 'add' or 'update' when the user shares a new identity fact.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": ["read", "add", "update", "delete"],
+            "description": "Operation to perform"
+          },
+          "key": {
+            "type": "string",
+            "description": "Stable  key, e.g. 'name', 'passport_number'"
+          },
+          "value": {
+            "type": "string",
+            "description": "Value to store. Required for add and update; omit for read and delete."
+          }
+        },
+        "required": ["mode", "key"]
       }
-    },
-    "required": ["mode", "key"]
-  }
-}
+    }
   },
   {
     type: "function",
     function: {
-  "name": "enhanced_notes",
-  "description": "Stores preferences, plans, conditions, and background as complete paragraphs. Use 'read_all' before answering questions about the user's preferences, plans, or history. Use 'read' with an id to fetch one note. Use 'add' to save a new preference or plan as a full paragraph. Use 'update' with an existing id to revise a note; call 'read_all' first to find the id.",
-  "parameters": {
-    "type": "object",
-    "properties": {
-      "mode": {
-        "type": "string",
-        "enum": ["read_all", "read", "add", "update", "delete"],
-        "description": "Operation to perform"
-      },
-      "id": {
-        "type": "string",
-        "description": "Note id. Required for read, update, delete; omit for read_all and add."
-      },
-      "value": {
-        "type": "string",
-        "description": "Complete paragraph with context. Required for add and update; omit for read, read_all, delete."
+      "name": "enhanced_notes",
+      "description": "Stores preferences, plans, conditions, and background as complete paragraphs. Use 'read_all' before answering questions about the user's preferences, plans, or history. Use 'read' with an id to fetch one note. Use 'add' to save a new preference or plan as a full paragraph. Use 'update' with an existing id to revise a note; call 'read_all' first to find the id.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": ["read_all", "read", "add", "update", "delete"],
+            "description": "Operation to perform"
+          },
+          "id": {
+            "type": "string",
+            "description": "Note id. Required for read, update, delete; omit for read_all and add."
+          },
+          "value": {
+            "type": "string",
+            "description": "Complete paragraph with context. Required for add and update; omit for read, read_all, delete."
+          }
+        },
+        "required": ["mode"]
       }
-    },
-    "required": ["mode"]
-  }
-}
+    }
   }
 ] as const satisfies ChatCompletionTool[];
 //satisfies is an operator (added in TypeScript 4.9) that checks whether an expression matches a target type without changing the inferred type of the expression.
 
-const TOOLS= [
+const TOOLS = [
   {
     type: "function",
     function: {
@@ -143,7 +129,7 @@ const TOOLS= [
     },
   },
   ...memoryTools
-] as const satisfies ChatCompletionTool[] ;
+] as const satisfies ChatCompletionTool[];
 
 async function executeTool(name: string, rawArgs: string): Promise<string> {
   try {

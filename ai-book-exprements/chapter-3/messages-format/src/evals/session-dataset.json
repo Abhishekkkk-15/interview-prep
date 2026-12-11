@@ -6,7 +6,7 @@
   ],
   "expected_memory": {
     "simple_notes": {
-      "user_name": "Abhishek",
+      "name": "Abhishek",
       "employer": "Adiyogi Technosoft",
       "job_title": "fullstack developer"
     },
@@ -19,5 +19,6 @@
     {"tool": "simple_notes", "mode": "add", "key": "name"},
     {"tool": "simple_notes", "mode": "add", "key": "employer"},
     {"tool": "enhanced_notes", "mode": "add"}
-  ]
+  ],
+  "cleanup":"true"
 }

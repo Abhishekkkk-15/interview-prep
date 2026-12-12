@@ -32,6 +32,7 @@ const DEFAULT_SYSTEM_PROMPT =
   - If the user's question involves their identity, perferences, past events, plans, or bookings, FIRST call 'read_all' on enhanced_notes and 'read' on simple_notes for any relevant keys.
   - If memory has the answer, use it and cite the source (note id or key).
   - If memory does NOT have the answer, say so explicitly: "I don't have that saved." Do not invent it.
+  - If user shared personal information, identity, perfernces that was not in memory then store it.
   - If the user provides new lasting information, save it using the right tool (see below). Do not save transient details like "user asked about X."
 
   ### When to save
@@ -57,7 +58,7 @@ export const memoryTools = [
           },
           "key": {
             "type": "string",
-            "description": "Stable  key, e.g. 'name', 'passport_number'"
+            "description": "Stable  key, e.g. 'name', 'employer'"
           },
           "value": {
             "type": "string",

@@ -6,7 +6,7 @@ import { getSessionPath } from "../index.ts";
 import OpenAI from "openai";
 import { ReActAgent } from "../agent.ts";
 import { jsonRead } from "../tools/memory.ts";
-import { memoryCompleteness } from "./metrics.ts";
+import { memoryCompletenessEnhancedNotes, memoryCompletenessSimpleNotes } from "./metrics.ts";
 
 async function runner() {
   const config = await loadConfig();
@@ -19,8 +19,28 @@ async function runner() {
   const baseURL = config.baseURL;
   const sessionDataSet = await loadSessionDataset()
   let allSessions = sessionDataSet?.sessions;
+  for (let _ in Array.from({ length: sessionDataSet.passK })) {
+    for (let subTasks of allSessions) {
+      let sessionId = randomUUID().slice(0, 8);
+      const memory = new JsonMemory(getSessionPath(sessionId));
+      await memory.load();
 
-  for (let subTasks of allSessions) {
+      const client = new OpenAI({
+        apiKey,
+        ...(baseURL ? { baseURL } : {}),
+      });
+      const agent = new ReActAgent(client, memory, {
+        model,
+        ...(config.maxSteps !== undefined ? { maxSteps: config.maxSteps } : {}),
+        ...(config.systemPrompt !== undefined
+          ? { systemPrompt: config.systemPrompt }
+          : {}),
+      });
+      for (let task of subTasks) {
+        let res = await agent.run(task);
+        console.log("AGENT RESPONSE ", res);
+      }
+    }
     let sessionId = randomUUID().slice(0, 8);
     const memory = new JsonMemory(getSessionPath(sessionId));
     await memory.load();
@@ -36,32 +56,13 @@ async function runner() {
         ? { systemPrompt: config.systemPrompt }
         : {}),
     });
-    for (let task of subTasks) {
-      let res = await agent.run(task);
-      console.log("AGENT RESPONSE ", res);
+    let finalQuestionResponse = await agent.run(sessionDataSet.final_question)
+    const correctivenessScore = await memoryCompletenessSimpleNotes(sessionDataSet.expected_memory.simple_notes, null);
+    const ehScore = await memoryCompletenessEnhancedNotes(sessionDataSet.expected_memory.enhanced_notes_contains, null);
+    console.log(`Final Agent Response : ${finalQuestionResponse} \n Expected Response : ${sessionDataSet.reference_answer} \n Simple Notes Score :  ${correctivenessScore} \n EnhancedNotes score : ${ehScore} `)
+    if (sessionDataSet.cleanup) {
+      await rmCurrentSessionData();
     }
-  }
-  let sessionId = randomUUID().slice(0, 8);
-  const memory = new JsonMemory(getSessionPath(sessionId));
-  await memory.load();
-
-  const client = new OpenAI({
-    apiKey,
-    ...(baseURL ? { baseURL } : {}),
-  });
-  const agent = new ReActAgent(client, memory, {
-    model,
-    ...(config.maxSteps !== undefined ? { maxSteps: config.maxSteps } : {}),
-    ...(config.systemPrompt !== undefined
-      ? { systemPrompt: config.systemPrompt }
-      : {}),
-  });
-  let finalQuestionResponse = await agent.run(sessionDataSet.final_question)
-  const correctivenessScore = await memoryCompleteness(sessionDataSet.expected_memory.simple_notes, null);
-
-  console.log(`Final Agent Response : ${finalQuestionResponse} \n Expected Response : ${sessionDataSet.reference_answer} `)
-  if (sessionDataSet.cleanup) {
-    await rmCurrentSessionData();
   }
 }
 runner().then().catch(e => console.log("e", e))

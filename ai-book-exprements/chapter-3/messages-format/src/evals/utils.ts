@@ -11,11 +11,12 @@ type TSessionDataset = {
     id: string,
     level: number,
     sessions: string[][],
-    expected_memory: { simple_notes: Record<string, string> },
+    expected_memory: { simple_notes: Record<string, string>, enhanced_notes_contains: string[] },
     final_question: string,
     reference_answer: string,
     exprected_tool_calls: { tool: TTools, mode: TOperation, key: string }[],
-    cleanup: boolean
+    cleanup: boolean,
+    passK: number
 };
 
 export async function loadSessionDataset(): Promise<TSessionDataset> {

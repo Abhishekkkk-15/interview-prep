@@ -10,7 +10,7 @@
       "employer": "Adiyogi Technosoft",
       "job_title": "fullstack developer"
     },
-    "enhanced_notes_contains": ["React", "Next", "Express", "MongoDB"]
+    "enhanced_notes_contains": ["React", "Next", "Express", "MongoDB","sdffs"]
   },
   "final_question": "What's my name and where do I work?",
   "reference_answer": "Your name is Abhishek and you work at Adiyogi Technosoft.",
@@ -20,5 +20,6 @@
     {"tool": "simple_notes", "mode": "add", "key": "employer"},
     {"tool": "enhanced_notes", "mode": "add"}
   ],
-  "cleanup":"true"
+  "cleanup":"false",
+  "passK":3
 }

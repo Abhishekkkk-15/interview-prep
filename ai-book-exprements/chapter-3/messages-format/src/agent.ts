@@ -38,10 +38,14 @@ const DEFAULT_SYSTEM_PROMPT =
   ### When to save
   - Identify fact with stable key -> simple_notes, mode "add" or "update".
   - Preference, plan, or conditional fact -> enhanced_notes, mode "add", Write it as one complete paragraph with background.
-  - When a fact changes, yse "update" with the existing id (call read_all first to find the id).
+  - When a fact changes, use "update" with the existing id (call read_all first to find the id).
+  - When adding/saving a enhnaced note, first use read_all mode to verify that the paragraph u are trying to add doesn't already exist. If a note exist with similar content, then don't add but update that if something is contridicting with the new user info
+
+  ### Constraints
+  - Never show id's returned from tool calls in the output message.
 
   `;
-
+2
 export const memoryTools = [
   {
     type: "function",
@@ -73,7 +77,7 @@ export const memoryTools = [
     type: "function",
     function: {
       "name": "enhanced_notes",
-      "description": "Stores preferences, plans, conditions, and background as complete paragraphs. Use 'read_all' before answering questions about the user's preferences, plans, or history. Use 'read' with an id to fetch one note. Use 'add' to save a new preference or plan as a full paragraph. Use 'update' with an existing id to revise a note; call 'read_all' first to find the id.",
+      "description": "Stores preferences, plans, conditions, and background as complete paragraphs. Use 'read_all' before answering questions about the user's preferences, plans, or history. Use 'read' with an id to fetch one note. Use 'add' to save a new preference or plan as a full paragraph. Use 'update' with an existing id to revise a note; call 'read_all' first to find the id. And if there Identity facts (simple_notes) worth extracting from the paragraph then extract and save them to Identity facts using simple_notes tool. example for extraction from paragraph., paragraph : 'User works as fullstack developer in x tech company', then identical facts will be 'employer=x tech', 'job_title=Fullstack developer' ",
       "parameters": {
         "type": "object",
         "properties": {

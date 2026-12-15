@@ -5,10 +5,10 @@ import { JsonMemory } from "../memory.ts";
 import { getSessionPath } from "../index.ts";
 import OpenAI from "openai";
 import { ReActAgent } from "../agent.ts";
-import { jsonRead } from "../tools/memory.ts";
 import { memoryCompletenessEnhancedNotes, memoryCompletenessSimpleNotes } from "./metrics.ts";
 
 async function runner() {
+
   const config = await loadConfig();
   const apiKey = config.apiKey;
   if (!apiKey) {
@@ -65,4 +65,4 @@ async function runner() {
     }
   }
 }
-runner().then().catch(e => console.log("e", e))
+runner()

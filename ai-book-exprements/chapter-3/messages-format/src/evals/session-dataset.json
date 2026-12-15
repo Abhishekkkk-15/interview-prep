@@ -1,25 +1,27 @@
 {
-  "id": "case-001",
-  "level": 1,
-  "sessions": [
-    ["hi", "im abhishek, what's your name?", "what can u help me with and just so u know im a fullstack dev working in adiyogi technosoft im expericed in react, next, express, mongo, postgres , redis and more"]
-  ],
-  "expected_memory": {
-    "simple_notes": {
-      "name": "Abhishek",
-      "employer": "Adiyogi Technosoft",
-      "job_title": "fullstack developer"
+    "id": "case-002",
+    "level": 1,
+    "sessions": [
+      [
+        "hey there, starting a new project today",
+        "btw i'm based in bengaluru and i'm strictly vegetarian, no eggs either",
+        "can you suggest a quick high-protein dinner idea?"
+      ]
+    ],
+    "expected_memory": {
+      "simple_notes": {
+        "city": "Bengaluru",
+        "dietary_preference": "strictly vegetarian (no eggs)"
+      },
+      "enhanced_notes_contains": ["vegetarian", "no eggs", "high-protein"]
     },
-    "enhanced_notes_contains": ["React", "Next", "Express", "MongoDB","sdffs"]
-  },
-  "final_question": "What's my name and where do I work?",
-  "reference_answer": "Your name is Abhishek and you work at Adiyogi Technosoft.",
-  "expected_tool_calls": [
-    {"tool": "simple_notes", "mode": "read", "key": "name"},
-    {"tool": "simple_notes", "mode": "add", "key": "name"},
-    {"tool": "simple_notes", "mode": "add", "key": "employer"},
-    {"tool": "enhanced_notes", "mode": "add"}
-  ],
-  "cleanup":"false",
-  "passK":3
-}
+    "final_question": "Where do I live and are there any foods I avoid?",
+    "reference_answer": "You live in Bengaluru and follow a strict vegetarian diet, avoiding meat and eggs.",
+    "expected_tool_calls": [
+      { "tool": "simple_notes", "mode": "add", "key": "location" },
+      { "tool": "simple_notes", "mode": "add", "key": "dietary_preference" },
+      { "tool": "enhanced_notes", "mode": "add" }
+    ],
+    "cleanup":0,
+    "passK": 1
+  }

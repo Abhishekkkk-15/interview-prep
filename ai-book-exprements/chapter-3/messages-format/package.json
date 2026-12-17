@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "start": "node src/index.ts",
-    "evals:run":"node src/evals/index.ts",
+    "evals:run": "node src/evals/index.ts",
     "typecheck": "tsc --noEmit",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
@@ -28,6 +28,7 @@
   "dependencies": {
     "dotenv": "^18.0.10",
     "openai": "^7.71.0",
-    "uuid": "^14.0.3"
+    "uuid": "^14.0.3",
+    "zod": "^4.6.7"
   }
 }

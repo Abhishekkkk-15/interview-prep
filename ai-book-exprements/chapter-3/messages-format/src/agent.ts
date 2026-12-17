@@ -43,7 +43,7 @@ const DEFAULT_SYSTEM_PROMPT =
 
   ### Constraints
   - Never show id's returned from tool calls in the output message.
-
+  -  Whenever you call 'enhanced_notes' ('add' or 'update'), scan the paragraph you are writing for atomic facts (name, employer, job_title, location, budget, destination, etc.) and call 'simple_notes' in parallel for each one.
   `;
 2
 export const memoryTools = [
@@ -77,7 +77,7 @@ export const memoryTools = [
     type: "function",
     function: {
       "name": "enhanced_notes",
-      "description": "Stores preferences, plans, conditions, and background as complete paragraphs. Use 'read_all' before answering questions about the user's preferences, plans, or history. Use 'read' with an id to fetch one note. Use 'add' to save a new preference or plan as a full paragraph. Use 'update' with an existing id to revise a note; call 'read_all' first to find the id. And if there Identity facts (simple_notes) worth extracting from the paragraph then extract and save them to Identity facts using simple_notes tool. example for extraction from paragraph., paragraph : 'User works as fullstack developer in x tech company', then identical facts will be 'employer=x tech', 'job_title=Fullstack developer' ",
+      "description": "Stores preferences, plans, conditions, and background as complete paragraphs. Use 'read_all' before answering questions about the user's preferences, plans, or history. Use 'read' with an id to fetch one note. Use 'add' to save a new preference or plan as a full paragraph. Use 'update' with an existing id to revise a note; call 'read_all' first to find the id.",
       "parameters": {
         "type": "object",
         "properties": {

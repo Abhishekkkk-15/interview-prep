@@ -1,15 +1,23 @@
 import { AGENT_DIR } from "../config.ts";
 import { jsonRead, type TEnhancedNote, type TSimpleNote } from "../tools/memory.ts";
+import { batchAIScoring } from "./llm-as-judge.ts";
 
-export async function memoryCompletenessSimpleNotes(expectedData: Record<string, string>, results: { key: string, value: string }[] | null) {
+export async function memoryCompletenessSimpleNotes(expectedData: Record<string, string>, results: { key: string, value: string }[] | null, mode:'ai' | 'manual' = 'manual') {
     if (!results) {
         let compelte_storage_path = `${AGENT_DIR}/simple_note.json`;
         let simpleNotes = await jsonRead<TSimpleNote[]>(compelte_storage_path);
         results = simpleNotes;
     }
-    let expectedDataKeys = Object.keys(expectedData)
-    const correctPairs = results.filter(r => expectedDataKeys.includes(r.key) && r.value.toLowerCase() == expectedData[r.key]?.toLowerCase())
-    const score = (correctPairs.length / expectedDataKeys.length) * 100
+    let correctPairs:{key:string, value:string}[] ;
+    let expectedDataKeys:string[] = Object.keys(expectedData) ;
+    if(mode == "ai"){
+        const llmRes =  await batchAIScoring(expectedData, results);
+        correctPairs = llmRes.filter(r => r.match);
+        
+    }else if(mode == "manual"){
+        correctPairs = results.filter(r => expectedDataKeys.includes(r.key) && r.value.toLowerCase() == expectedData[r.key]?.toLowerCase())
+    }
+    const score = (correctPairs!.length / expectedDataKeys.length) * 100;
     return score
 }
 

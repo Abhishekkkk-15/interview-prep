@@ -1,27 +1,32 @@
 {
-    "id": "case-002",
-    "level": 1,
+    "id": "case-003",
+    "level": 2,
     "sessions": [
       [
-        "hey there, starting a new project today",
-        "btw i'm based in bengaluru and i'm strictly vegetarian, no eggs either",
-        "can you suggest a quick high-protein dinner idea?"
+        "hi, i'm priya. i'm planning a trip to kyoto next month",
+        "my budget is around $2500 excluding flights and i love street food and old shrines"
+      ],
+      [
+        "hey, back again. actually, scratch kyoto—i decided to go to seoul instead",
+        "same budget and interests though!"
       ]
     ],
     "expected_memory": {
       "simple_notes": {
-        "city": "Bengaluru",
-        "dietary_preference": "strictly vegetarian (no eggs)"
+        "name": "Priya",
+        "travel_destination": "Seoul",
+        "travel_budget": "$2500"
       },
-      "enhanced_notes_contains": ["vegetarian", "no eggs", "high-protein"]
+      "enhanced_notes_contains": ["Seoul", "street food", "shrines", "$2500"]
     },
-    "final_question": "Where do I live and are there any foods I avoid?",
-    "reference_answer": "You live in Bengaluru and follow a strict vegetarian diet, avoiding meat and eggs.",
+    "final_question": "Where am I traveling next month and what is my budget?",
+    "reference_answer": "You are traveling to Seoul next month with a budget of around $2,500 excluding flights.",
     "expected_tool_calls": [
-      { "tool": "simple_notes", "mode": "add", "key": "location" },
-      { "tool": "simple_notes", "mode": "add", "key": "dietary_preference" },
+      { "tool": "simple_notes", "mode": "add", "key": "name" },
+      { "tool": "simple_notes", "mode": "add", "key": "travel_destination" },
+      { "tool": "simple_notes", "mode": "update", "key": "travel_destination" },
       { "tool": "enhanced_notes", "mode": "add" }
     ],
-    "cleanup":0,
-    "passK": 1
+    "passK": 1,
+    "cleanup":0
   }

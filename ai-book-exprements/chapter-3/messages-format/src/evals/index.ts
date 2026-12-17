@@ -6,6 +6,7 @@ import { getSessionPath } from "../index.ts";
 import OpenAI from "openai";
 import { ReActAgent } from "../agent.ts";
 import { memoryCompletenessEnhancedNotes, memoryCompletenessSimpleNotes } from "./metrics.ts";
+import { batchAIScoring } from "./llm-as-judge.ts";
 
 async function runner() {
 
@@ -57,8 +58,9 @@ async function runner() {
         : {}),
     });
     let finalQuestionResponse = await agent.run(sessionDataSet.final_question)
-    const correctivenessScore = await memoryCompletenessSimpleNotes(sessionDataSet.expected_memory.simple_notes, null);
+    const correctivenessScore = await memoryCompletenessSimpleNotes(sessionDataSet.expected_memory.simple_notes, null,'ai');
     const ehScore = await memoryCompletenessEnhancedNotes(sessionDataSet.expected_memory.enhanced_notes_contains, null);
+    // batchAIScoring(sessionDataSet.expected_memory.simple_notes)
     console.log(`Final Agent Response : ${finalQuestionResponse} \n Expected Response : ${sessionDataSet.reference_answer} \n Simple Notes Score :  ${correctivenessScore} \n EnhancedNotes score : ${ehScore} `)
     if (sessionDataSet.cleanup) {
       await rmCurrentSessionData();
